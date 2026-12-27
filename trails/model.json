@@ -1,15 +1,15 @@
 {
  "weights": {
-  "trench": 2.397,
-  "trench_wide": 0.487,
-  "bench": 0.399,
-  "gap": 1.089,
-  "gap_wide": 0.172,
-  "clear": 1.871,
-  "bright": 1.429
+  "trench": 2.297,
+  "trench_wide": 0.607,
+  "bench": 0.422,
+  "gap": 1.138,
+  "gap_wide": 0.239,
+  "clear": 1.827,
+  "bright": 1.263
  },
- "constant": -1.622,
- "strong": 4.31,
- "weak": 3.45,
+ "constant": -1.701,
+ "strong": 5.1,
+ "weak": 4.22,
  "cover": 0.5
 }

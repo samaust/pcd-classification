@@ -96,7 +96,10 @@ def main():
     a.add_argument("trails_repo", type=Path)
     a.add_argument("--rasters", type=Path)
     a = a.parse_args()
-    trails, every = ct.map_lines(a.trails_repo)
+    everything, every = ct.map_lines(a.trails_repo)
+    # The lidar cannot show a trail that was not built yet: those are a test, not something to learn from
+    trails = [t for t in everything if t[0] not in ct.newer_trails()]
+    newer = [t for t in everything if t[0] in ct.newer_trails()]
     paths = sorted(a.original.glob("*.laz"))
 
     # Coarse map of the land, only used to keep decoys out of the lakes
@@ -115,7 +118,7 @@ def main():
         if a.rasters and a.rasters.exists():
             rasters = dict(np.load(a.rasters))
         else:
-            _, rasters = ct.build_rasters(paths, [q for _, q in trails] + decoys, pool)
+            _, rasters = ct.build_rasters(paths, [q for _, q in everything] + decoys, pool)
             if a.rasters:
                 np.savez(a.rasters, **rasters)
 
@@ -131,7 +134,7 @@ def main():
 
     def thresholds(b):
         s = np.concatenate(follow(b, ref)[1])
-        return float(np.percentile(s, 97)), float(np.percentile(s, 90))
+        return float(np.percentile(s, 99)), float(np.percentile(s, 96))
 
     strong, weak = thresholds(b)
     paths, scores = follow(b, real)
@@ -139,6 +142,16 @@ def main():
     print(f"strong {strong:.2f}, weak {weak:.2f}")
     print(f"visible: trails {found(scores, strong, weak):.0%} of {sum(map(len, scores))} m, "
           f"decoys not used for the thresholds {found(follow(b, test)[1], strong, weak):.1%} of {sum(len(s[0]) for s in test)} m")
+
+    # A newer trail may start on an older one, so only what is more than 8 m from the older lines counts
+    older, seen, total = union_all([LineString(q) for _, q in trails]), {}, {}
+    late = [prepare(q, every) for _, q in newer]
+    for (name, _), (p, _, _), s in zip(newer, late, follow(b, late)[1]):
+        alone = older.distance(points(p)) > 8
+        seen[name] = seen.get(name, 0) + int((tf.visible(s, strong, weak) & alone).sum())
+        total[name] = total.get(name, 0) + int(alone.sum())
+    print(f"trails newer than the lidar: {sum(seen.values()) / sum(total.values()):.1%} visible of {sum(total.values())} m",
+          {n: f"{seen[n]}/{total[n]}" for n in total})
 
     # Same, with weights learned on other trails. Grouped by name, so shared stretches can still leak a little
     names = sorted({n for n, _ in trails})
