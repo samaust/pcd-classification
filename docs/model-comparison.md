@@ -11,9 +11,9 @@ Run on 2026-12-27. Every pretrained model found that can read these tiles was ru
 - **Best for separating ground from vegetation:** the IGN RandLA-Net without colour and the PTv3 geometry model, both trained on FRACTAL. They miss 6 or 7 of the 19 roofs.
 - **TreeAIBox, used in the pilot, is no longer the best choice for roofs.** It finds all 19 but adds 71 false patches.
 
-**Recommendation:** keep the rules and maps for the vegetation heights, roads and trails, which no model gives. Use MALiBU3D Volt-S without colour as an independent check of buildings on the six tiles. This check has not been run on the six tiles yet.
+**Recommendation:** keep the rules and maps for the vegetation heights, roads and trails, which no model gives. Use MALiBU3D Volt-S without colour as an independent check of buildings on the six tiles. This was then done: see the [building check](building-check.md).
 
-**One building may be missing from the rules' result.** Most of the eight good models that were checked label a flat object about 4.5 m wide and 2.5 m high near E 382888, N 5575078 as a building. It is unassigned in the current files, and it is probably a shed or a trailer. It is not scored, but it counts as one false patch for the models that found it.
+**One building may be missing from the rules' result.** Most of the eight good models that were checked label a flat object about 4.5 m wide and 2.5 m high near E 382888, N 5575078 as a building. It is vegetation (class 4) in the current files, and it is probably a shed or a trailer (object B in the [building check](building-check.md)). It is not scored, but it counts as one false patch for the models that found it.
 
 **Leafy trees and conifers are not reliable.** MALiBU3D separates them, but its versions disagree: conifers are 48 % to 78 % of the vegetation depending on the version. There is no reference here to say which is right.
 
