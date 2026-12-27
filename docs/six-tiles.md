@@ -38,5 +38,5 @@ Tile names are shortened: `3815574` is `24_3815574F06_DC`.
 ## Limits
 
 - The steep roof near E 383034, N 5575220 is only partly labelled.
-- Roads that are missing from OpenStreetMap stay in ground or unassigned. This includes the tracks in tiles 3815574 and 3835575.
+- Roads that are missing from OpenStreetMap stay in ground or unassigned. The newer [road step](road-classification.md) adds one of them and corrects the others.
 - The limits of the pilot also apply here.

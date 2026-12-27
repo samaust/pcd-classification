@@ -1,0 +1,16 @@
+{
+ "source": "Club Rapido, ski trail map (February 2019) and snowshoe trail map (March 2019), PDF files with vector lines, supplied by Samuel Austin. The lines were fitted to OpenStreetMap (scale within 0.5 % of the scale bar). Every ski trail below is within 15 m of the ski map over its whole length (median 3 to 5 m). The snowshoe trails are within 15 m of the snowshoe map over 86 % and 73 % of their length (median 5 m).",
+ "ways": {
+  "ski trail": {
+   "1051675013": "La Promenade, La Tournée, L'Épinette",
+   "1051675014": "La Rapido, La Tournée",
+   "1051675015": "La Montagne",
+   "1051675016": "Les Perdrix, L'Aventurier",
+   "1051675017": "Les Pionniers, La Coulée"
+  },
+  "snowshoe trail": {
+   "1050401118": "La Petite Tournée",
+   "1050401119": "La Grande Tournée, Le Ruisseau"
+  }
+ }
+}

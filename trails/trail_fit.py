@@ -77,6 +77,7 @@ def layers(terrain, counts):
                 canopy=nd.gaussian_filter(np.minimum(counts["top"], 15), 1),
                 shrubs=ratio(counts["low"], counts["first"], 1, .05),
                 bright=np.where(nd.gaussian_filter(counts["ground"], 1.2) > .03, near, far),
+                density=nd.gaussian_filter(counts["ground"], 4),
                 cover=ratio(counts["covered"], counts["first"], 1, .05))
 
 
