@@ -27,6 +27,7 @@ UNASSIGNED, GROUND, LOW_NOISE, WATER, ROAD, HIGH_NOISE, TRAIL = 1, 2, 7, 9, 11, 
 WEST, TOP = 381000, 5576000
 BLOCK = 100     # side of a terrain block (m)
 MARGIN = 10     # ground points taken around a block (m)
+CRS = dict(type="name", properties=dict(name="urn:ogc:def:crs:EPSG::2948"))
 CASES = {tf.OPEN: "1 GPS, no trail visible on open ground", tf.LIDAR: "2 lidar", tf.HIDDEN: "3 GPS, under cover"}
 
 
@@ -70,11 +71,11 @@ def _terrain(job):
 
 
 def build_rasters(paths, lines, pool):
-    """Rasters near the lines, from the supplier's ground class."""
+    """Rasters near the lines, or everywhere if lines is None, from the supplier's ground class."""
     boxes = [laspy.open(p).header for p in paths]
     shape = (int(np.ceil(TOP - min(h.y_min for h in boxes)) / tf.CELL) + 1,
              int(np.ceil(max(h.x_max for h in boxes) - WEST) / tf.CELL) + 1)
-    mask = tf.corridor(lines, shape)
+    mask = np.ones(shape, bool) if lines is None else tf.corridor(lines, shape)
     # Whole blocks are read, so that the terrain has no gaps between two neighbouring lines
     n, margin = int(BLOCK / tf.CELL), int(MARGIN / tf.CELL)
     blocks = np.zeros(shape, bool)
@@ -162,7 +163,7 @@ def to_geojson(results):
                 width_m=round(2 * float(r["half_width"][a:b].mean()), 1),
                 mean_shift_m=round(float(abs(r["offset"][a:b]).mean()), 1),
                 evidence=round(float(r["score"][a:b].mean()), 1))))
-    return dict(type="FeatureCollection", crs=dict(type="name", properties=dict(name="urn:ogc:def:crs:EPSG::2948")),
+    return dict(type="FeatureCollection", crs=CRS,
                 features=features)
 
 
