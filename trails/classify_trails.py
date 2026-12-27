@@ -1,9 +1,9 @@
 """Reclassify the trail points (user-defined class 64) of classified LAS 1.4 tiles.
 
-Usage: python classify_trails.py ORIGINAL_DIR CLASSIFIED_DIR TRAILS_REPO OUT_DIR [--built-after-survey NAME ...]
+Usage: python classify_trails.py ORIGINAL_DIR CLASSIFIED_DIR TRAILS_REPO OUT_DIR
 
 ORIGINAL_DIR has the supplier's tiles, CLASSIFIED_DIR the same tiles after pilot/classify_rules.py, with the points
-in the same order. TRAILS_REPO is a clone of samaust/mtb-map-sentiers-du-club-norcycle. Only the classification
+in the same order. The trails named in newer_trails.json were built after the survey: always case 1. TRAILS_REPO is a clone of samaust/mtb-map-sentiers-du-club-norcycle. Only the classification
 changes, and only for points that enter or leave class 64. Nothing is written over the input.
 """
 import argparse
@@ -40,10 +40,13 @@ def map_lines(repo):
             if len(line) < 2 or LineString(line).length < 2:
                 continue
             every.append(LineString(line))
-            # Winter-only trails are left out: they run on snow
-            if e["genre"] == "sentier" and e.get("ete") != "non":
+            if e["genre"] == "sentier":
                 trails.append((e["nom"], line))
     return trails, every
+
+
+def newer_trails():
+    return set(json.loads(Path(__file__).with_name("newer_trails.json").read_text())["names"])
 
 
 def read_tile(path):
@@ -167,21 +170,20 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("original", "classified", "trails_repo", "out"):
         a.add_argument(name, type=Path)
-    a.add_argument("--built-after-survey", nargs="*", default=[], metavar="NAME",
-                   help="trails known to be newer than the lidar: always case 1")
     a = a.parse_args()
     if a.out.resolve() in (a.original.resolve(), a.classified.resolve()):
         raise SystemExit("OUT_DIR must be a new folder")
     a.out.mkdir(parents=True, exist_ok=True)
     paths = sorted(a.original.glob("*.laz"))
     trails, every = map_lines(a.trails_repo)
-    unknown = set(a.built_after_survey) - {n for n, _ in trails}
+    newer = newer_trails()
+    unknown = newer - {n for n, _ in trails}
     if unknown:
         raise SystemExit(f"unknown trails: {sorted(unknown)}")
     model = tf.load_model()
     with ProcessPoolExecutor(4) as pool:
         terrain, rasters = build_rasters(paths, [q for _, q in trails], pool)
-        results = [(n, tf.fit(q, every, rasters, model, n in a.built_after_survey)) for n, q in trails]
+        results = [(n, tf.fit(q, every, rasters, model, n in newer)) for n, q in trails]
         shapes = [s for _, r in results for k in CASES if (s := tf.footprint(r, k)) is not None]
         area = union_all(shapes + tf.joints([r for _, r in results]))
         prepare(area)
