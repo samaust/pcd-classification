@@ -1,8 +1,8 @@
 # Checking the buildings of the six tiles with a pretrained model
 
-Run on 2026-12-27 with MALiBU3D Volt-S without colour, the model chosen in the [model comparison](model-comparison.md). It checks the 36 roof pieces found by the rules in [all six tiles](six-tiles.md). The classified files were not changed.
+Run on 2026-12-27 with MALiBU3D Volt-S without colour, the model chosen in the [model comparison](model-comparison.md). It checks the 36 roof pieces found by the rules in [all six tiles](six-tiles.md). Four objects were then moved to unassigned in the classified files.
 
-**Result: no roof found by the rules needs to be removed for certain, and up to three small structures may be missing.**
+**Result: 35 of the 36 roof pieces are kept. Four small objects, one of them a former roof piece, could not be identified and are now unassigned (class 1).**
 
 ## Roofs found by the rules
 
@@ -17,18 +17,20 @@ The five weak cases were looked at in cross-section:
 - Four have a clear two-sided roof, 3 to 4.5 m high, so the model is probably wrong: E 381899 N 5574101, E 382091 N 5574075, E 381268 N 5574204 and E 382114 N 5574699.
 - One is flat, 2.5 m high and about 5.5 x 4.5 m: object D below. It could be a shed, a container or a trailer.
 
-## Objects the rules did not find
+## Four unidentified objects
 
-![Four objects to confirm, seen from above and in section](building-check.jpg)
+![Four unidentified objects, seen from above and in section](building-check.jpg)
 
-| Object | E, N (EPSG:2948) | Latitude, longitude | Shape | Runs that say building | Current class |
+| Object | E, N (EPSG:2948) | Latitude, longitude | Shape | Runs that say building | Class before |
 |---|---|---|---|---|---|
 | A | 382118, 5574649 | 50.303843, -66.414606 | Flat, 2.5 m high, 4 x 5.5 m | 5 of 5 | Vegetation |
 | B | 382888, 5575078 | 50.307598, -66.403710 | Flat, 2.6 m high, about 4.5 m long | 1 of 9 | Vegetation |
 | C | 382903, 5575087 | 50.307677, -66.403498 | Two-sided roof, 2 to 2.7 m high, about 3 x 4.5 m | 2 of 11 | Vegetation |
 | D | 382880, 5575372 | 50.310242, -66.403761 | Flat, 2.5 m high, 5.5 x 4.5 m | 0 of 7 | Building |
 
-A, B and D look alike, so the lidar alone cannot tell a flat shed from a container or a trailer. C looks like a small shed. All four need someone who knows the place, or an aerial photo.
+A, B and D look alike, so the lidar alone cannot tell a flat shed from a container or a trailer. C looks like a small shed. They could not be identified any other way. Unassigned is therefore the honest class: they are not vegetation, and they are not confirmed buildings.
+
+The objects are listed in [`pilot/objects.json`](../pilot/objects.json), which `classify_tile.py` applies. To change one later, remove it from that file and run the tile again. In total, 366 points moved: 242 from vegetation and 124 from building. Every other field is identical.
 
 The model also labelled these as building, and they are not:
 
