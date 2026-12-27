@@ -1,0 +1,9 @@
+{
+ "_comment": "Small raised objects that are neither vegetation nor confirmed buildings. Their points go to class 1. See docs/building-check.md.",
+ "objects": [
+  {"id": "A", "E": 382118.2, "N": 5574649.0, "radius_m": 3.2},
+  {"id": "B", "E": 382887.7, "N": 5575078.0, "radius_m": 3.2},
+  {"id": "C", "E": 382902.6, "N": 5575087.4, "radius_m": 2.8},
+  {"id": "D", "E": 382880.2, "N": 5575372.3, "radius_m": 3.8}
+ ]
+}
