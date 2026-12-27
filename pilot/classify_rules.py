@@ -1,10 +1,10 @@
-"""Rule-based reclassification of the pilot area (LAS 1.4, point format 6).
+"""Rule-based reclassification of a point cloud (LAS 1.4, point format 6).
 
 Usage: python classify_rules.py pilot.laz features.las TRAILS_REPO out.laz [roofs.json]
 
 features.las comes from `pdal pipeline features.json` and has the points in the same order as pilot.laz.
 TRAILS_REPO is a clone of samaust/mtb-map-sentiers-du-club-norcycle, for the road and trail lines.
-Thresholds were tuned by eye on this one area and need checking elsewhere.
+Thresholds were tuned by eye on the six Norcycle tiles and need checking elsewhere.
 """
 import json
 import sys
@@ -21,6 +21,7 @@ UNASSIGNED, GROUND, LOW, MEDIUM, HIGH, BUILDING, WATER = 1, 2, 3, 4, 5, 6, 9
 ROAD, HIGH_NOISE, TRAIL = 11, 18, 64
 ROAD_HALF_WIDTH = {"unclassified": 4.0, "service": 2.5, "track": 2.0}
 TRAIL_HALF_WIDTH = 1.0
+MIN_EDGE_DROP = .45
 # Origin of the local coordinates in docs/donnees/sentiers.json (EPSG:2948)
 WEST, TOP = 381000, 5576000
 
@@ -56,7 +57,25 @@ def find_roofs(x, y, z, h, planarity, normal_z, returns, unassigned):
     core_id, near_id = label[iy, ix], nd.grey_dilation(label, footprint=np.ones((3, 3)))[iy, ix]
     roof = (near_id > 0) & raised & (abs(h - height[near_id]) < 2.5) & ((planarity > .35) | (core_id > 0))
     under = unassigned & (core_id > 0) & (h > .3) & (h < height[core_id] + .6)
-    return roof | under, roofs
+
+    # A roof ends in a sharp drop; dense shrubs and earth banks do not
+    kept = []
+    for r in roofs:
+        r["edge_drop"] = edge_drop(x, y, z, np.flatnonzero(roof & (near_id == r["id"])))
+        if r["edge_drop"] >= MIN_EDGE_DROP:
+            kept.append(r)
+    sharp = np.isin(near_id, [r["id"] for r in kept])
+    return (roof | under) & sharp, kept
+
+
+def edge_drop(x, y, z, roof):
+    """Share of the points 1 to 2.2 m outside the roof that are over 1.2 m below it. Overhanging trees are ignored."""
+    around = np.flatnonzero((x > x[roof].min() - 3) & (x < x[roof].max() + 3)
+                            & (y > y[roof].min() - 3) & (y < y[roof].max() + 3))
+    distance, nearest = cKDTree(np.c_[x, y][roof]).query(np.c_[x, y][around])
+    below = z[roof][nearest] - z[around]
+    ring = (distance > 1) & (distance < 2.2) & (below > -.7)
+    return round(float((below[ring] > 1.2).mean()), 2) if ring.any() else 0.0
 
 
 def inside(x, y, lines, candidates):
@@ -82,8 +101,8 @@ def map_lines(repo):
     return roads, trails
 
 
-def main(source, features, repo, target, roofs_file=None):
-    las, f = laspy.read(source), laspy.read(features)
+def classify(las, f, repo):
+    """New class of every point, and the roofs. las and f hold the same points in the same order."""
     assert (las.X == f.X).all() and (las.Y == f.Y).all() and (las.Z == f.Z).all(), "point order differs"
     x, y, z = np.asarray(las.x), np.asarray(las.y), np.asarray(las.z)
     h, old = np.asarray(f.HeightAboveGround), np.asarray(las.classification).copy()
@@ -114,6 +133,12 @@ def main(source, features, repo, target, roofs_file=None):
     new[inside(x, y, trails, surface)] = TRAIL
     new[inside(x, y, roads, surface)] = ROAD
 
+    return new, roofs
+
+
+def main(source, features, repo, target, roofs_file=None):
+    las = laspy.read(source)
+    new, roofs = classify(las, laspy.read(features), repo)
     las.classification = new
     las.write(target)
     if roofs_file:
