@@ -46,7 +46,7 @@ Decoys are copies of the real lines, turned and placed at least 15 m from any ma
 | Path from the ground alone against path from the trees alone | median difference 0.5 m, within 1 m on 71 % |
 | GPS lines moved by 2 m (standard deviation) on purpose | same place found within 1 m on 87 %; the moved lines themselves are within 1 m on 34 % |
 
-**The newer trails are the hardest test.** They did not exist, so what the lidar "shows" there is false, unless the trail reuses an old path. The rate is ten times that of the decoys, probably because trails are built through natural gaps in the trees. Most of it is on Blizzard (227 of 877 m). The first version of the thresholds gave 26 % there, so they were made stricter, at the cost of a shorter visible length on the older trails. The final thresholds were chosen after seeing this test, so 13 % may be slightly optimistic.
+**The newer trails are the hardest test.** They did not exist, so what the lidar "shows" there is false, unless the trail reuses an old path. The rate is ten times that of the decoys, probably because trails are built through natural gaps in the trees. Most of it is on Blizzard (227 of 877 m). The first version of the thresholds gave 26 % on the newer trails, so they were made stricter, at the cost of a shorter visible length on the older trails. The final thresholds were chosen after seeing this test, so 13 % may be slightly optimistic.
 
 The left-out test groups trails by name, so a stretch shared by two trails can still be in both groups.
 
