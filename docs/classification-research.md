@@ -4,7 +4,9 @@ Research date: 2026-12-26. Purpose: choose a technique to reclassify six airborn
 
 **Status of the evidence.** The tile figures in section 2 were measured on the files. Everything about the tools comes from their repositories, model cards and papers. Statements about how well a tool should work here are judgements made before any test, marked as such.
 
-**Update, 2026-12-27.** Approaches A and B were then tried on one tile: see [pilot results](pilot-results.md). Rules and overlays also found the buildings. TreeAIBox confirmed them but added many false buildings, wires and poles in the forest. **The recommendation is now rules and overlays (A) for all six tiles, with TreeAIBox only to confirm roofs.**
+**Update, 2026-12-27.** Approaches A and B were then tried on one tile: see [pilot results](pilot-results.md). Rules and overlays also found the buildings. TreeAIBox confirmed them but added many false buildings, wires and poles in the forest. Rules and overlays (A) were then used for [all six tiles](six-tiles.md).
+
+**Second update, 2026-12-27.** The pretrained models were run on a sample of these tiles: see [the model comparison](model-comparison.md). Several work much better here than this document expected, even without colour. TreeAIBox is no longer the best choice to confirm roofs.
 
 ## 1. Summary
 
@@ -111,9 +113,9 @@ Stars and last push were read on 2026-12-26.
 |---|---|---|---|---|
 | [TreeAIBox](https://github.com/NRCan/TreeAIBox), Natural Resources Canada. 80 stars, pushed 2026-12 | CC BY-NC 4.0 unless noted | `urbanfilter`: ground, vegetation, vehicle, wire, fence, pole, building. `treefilter`: tree or other | Not stated in the README | Urban model uses 30 cm voxels, fine for this density. No published score found for it |
 | [AerialLidarClassifier](https://github.com/akharroubi/AerialLidarClassifier). 37 stars, pushed 2026-12 | GPL-3.0 / CC BY-NC 4.0 | Ground 2, vegetation 5, building 6, wire 14, pole 15; vehicles and fences in 1 | Not stated in the parts read | QGIS plugin. The better engine needs an NVIDIA GPU; its CPU engine is TreeAIBox's urban model |
-| [Myria3D](https://github.com/IGNF/myria3d) with the [FRACTAL model](https://huggingface.co/IGNF/FRACTAL-LidarHD_7cl_randlanet). 302 stars, pushed 2026-12 | BSD-3 / Etalab 2.0 | Other, ground, vegetation, building, water, bridge, permanent structure | 200 km² in southern France, about 40 points/m², RGB and near-infrared | Needs colour this data does not have; its authors warn of a drop on other sources |
-| [Superpoint Transformer / EZ-SP](https://github.com/drprojects/superpoint_transformer). 1,084 stars, pushed 2026-11 | MIT / see Zenodo | DALES: ground, vegetation, car, truck, power line, fence, pole, building | [DALES](https://arxiv.org/abs/2004.11985), Canada, about 50 points/m² | CUDA GPU (11 GB configurations exist); density gap |
-| [Pointcept](https://github.com/Pointcept/Pointcept) (PTv3) and [Utonia](https://github.com/Pointcept/Utonia). 3,349 and 811 stars, pushed 2026-11 and 2026-10 | MIT and Apache-2.0 / Utonia weights CC BY-NC 4.0 | None ready for airborne lidar | Utonia's pretraining contains no airborne lidar | Must be fine-tuned with labels on a strong GPU |
+| [Myria3D](https://github.com/IGNF/myria3d) with the [FRACTAL model](https://huggingface.co/IGNF/FRACTAL-LidarHD_7cl_randlanet). 302 stars, pushed 2026-12 | BSD-3 / Etalab 2.0 | Other, ground, vegetation, building, water, bridge, permanent structure | 200 km² in southern France, about 40 points/m², RGB and near-infrared | Trained with colour. Works well here with the colour inputs set to zero ([test](model-comparison.md)) |
+| [Superpoint Transformer / EZ-SP](https://github.com/drprojects/superpoint_transformer). 1,084 stars, pushed 2026-11 | MIT / CC BY 4.0 | DALES: ground, vegetation, car, truck, power line, fence, pole, building | [DALES](https://arxiv.org/abs/2004.11985), Canada, about 50 points/m² | Made for a CUDA GPU, but the DALES model was run here on a CPU, with good results ([test](model-comparison.md)) |
+| [Pointcept](https://github.com/Pointcept/Pointcept) (PTv3) and [Utonia](https://github.com/Pointcept/Utonia). 3,349 and 811 stars, pushed 2026-11 and 2026-10 | MIT and Apache-2.0 / Utonia weights CC BY-NC 4.0 | None in the official weights. Third parties publish versions trained on DALES and FRACTAL | Utonia's pretraining contains no airborne lidar | The third-party versions work well here ([test](model-comparison.md)) |
 
 TreeAIBox and Myria3D add results to a LAS/LAZ file as separate fields (`urbanfilter`, `treefilter`, `PredictedClassification`), and Myria3D also writes an entropy field. That makes it easy to compare them with the original classes before changing anything.
 
@@ -204,8 +206,7 @@ This is a reading of the licences and not legal advice.
 - Accuracy of any tool on these tiles, beyond the visual checks in the [pilot results](pilot-results.md).
 - Training data of the TreeAIBox urban model. Its class list closely matches DALES, which suggests that source, but this was not confirmed.
 - Whether a power line crosses the area. The pilot area has at least one service wire.
-- Licence of the Superpoint Transformer weights on Zenodo, and of jakteristics.
-- Whether Myria3D can give useful results without colour. Version 3.9.0 supports files with no RGB, but the published FRACTAL model was trained with it.
+- Licence of jakteristics.
 
 ## 10. Further reading
 
