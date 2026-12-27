@@ -1,0 +1,8 @@
+[
+  "pilot.laz",
+  {"type": "filters.hag_delaunay", "count": 10, "allow_extrapolation": true},
+  {"type": "filters.covariancefeatures", "knn": 16, "threads": 4, "feature_set": "Dimensionality"},
+  {"type": "filters.normal", "knn": 16},
+  {"type": "writers.las", "filename": "features.las", "forward": "all", "minor_version": 4, "dataformat_id": 6,
+   "extra_dims": "HeightAboveGround=float,Planarity=float,Linearity=float,Verticality=float,NormalZ=float"}
+]

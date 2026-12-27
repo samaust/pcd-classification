@@ -2,11 +2,13 @@
 
 Research date: 2026-12-26. Purpose: choose a technique to reclassify six airborne lidar tiles into more classes.
 
-**Status of the evidence.** The tile figures in section 2 were measured on the files. Everything about the tools comes from their repositories, model cards and papers. **No classifier has been run on the tiles yet**, so statements about how well a tool should work here are judgements, marked as such.
+**Status of the evidence.** The tile figures in section 2 were measured on the files. Everything about the tools comes from their repositories, model cards and papers. Statements about how well a tool should work here are judgements made before any test, marked as such.
+
+**Update, 2026-12-27.** Approaches A and B were then tried on one tile: see [pilot results](pilot-results.md). Rules and overlays also found the buildings. TreeAIBox confirmed them but added many false buildings, wires and poles in the forest. **The recommendation is now rules and overlays (A) for all six tiles, with TreeAIBox only to confirm roofs.**
 
 ## 1. Summary
 
-**Recommendation: a hybrid pipeline, tested on one tile before processing all six.**
+**Recommendation before the pilot: a hybrid pipeline, tested on one tile before processing all six.**
 
 1. **Rules and map overlays with [PDAL](https://github.com/PDAL/PDAL)** for vegetation height classes, roads, trails and noise. These need no training data, and the existing ground class is reused.
 2. **A pretrained network for buildings, wires and poles.** Try [NRCan/TreeAIBox](https://github.com/NRCan/TreeAIBox) first: it has a command line, reads LAS/LAZ, needs no colour or raster inputs and can run on a CPU. Its licence is non-commercial (CC BY-NC 4.0).
@@ -199,9 +201,9 @@ This is a reading of the licences and not legal advice.
 
 ## 9. Not verified
 
-- Accuracy of any tool on these tiles, and run times.
+- Accuracy of any tool on these tiles, beyond the visual checks in the [pilot results](pilot-results.md).
 - Training data of the TreeAIBox urban model. Its class list closely matches DALES, which suggests that source, but this was not confirmed.
-- Whether a power line crosses the area.
+- Whether a power line crosses the area. The pilot area has at least one service wire.
 - Licence of the Superpoint Transformer weights on Zenodo, and of jakteristics.
 - Whether Myria3D can give useful results without colour. Version 3.9.0 supports files with no RGB, but the published FRACTAL model was trained with it.
 
